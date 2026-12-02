@@ -1140,7 +1140,7 @@ class MainActivity : FlutterActivity() {
         themedBg: Int? = null,
         themedFg: Int? = null,
     ): ByteArray {
-        val drawable = packageManager.getApplicationIcon(pkg)
+        val drawable = launcherIcon(pkg)
 
         val pack = iconPack
         if (pack != null) {
@@ -1221,6 +1221,26 @@ class MainActivity : FlutterActivity() {
         canvas.drawBitmap(glyph, 0f, 0f, paint)
         glyph.recycle()
         return true
+    }
+
+    /**
+     * The icon of the launcher entry that is actually active for [pkg].
+     *
+     * Apps that let the user pick an app icon (Proton VPN and others) do it by
+     * enabling a different <activity-alias>; the new icon lives on that alias,
+     * not on <application>, so getApplicationIcon() would keep returning the
+     * original one.
+     */
+    private fun launcherIcon(pkg: String): Drawable {
+        val pm = packageManager
+        pm.getLaunchIntentForPackage(pkg)?.component?.let { component ->
+            try {
+                return pm.getActivityIcon(component)
+            } catch (_: Throwable) {
+                // fall through to the app-level icon
+            }
+        }
+        return pm.getApplicationIcon(pkg)
     }
 
     private fun launchComponentKey(pkg: String): String? =
