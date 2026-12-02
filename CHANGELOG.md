@@ -18,6 +18,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ### Fixed
 
 * Scrollable widgets (e.g. calendar and RSS lists) can be scrolled again instead of dragging the app drawer open. Widgets that can't scroll still let you swipe up for the drawer and swipe between pages.
+* Apps that let you pick a different app icon (e.g. Proton VPN) now show the icon you picked in the drawer and home screen, instead of their original one.
 
 ---
 
