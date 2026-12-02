@@ -316,6 +316,9 @@ class LauncherModel extends ChangeNotifier with WidgetsBindingObserver {
     for (final a in list) {
       IconCache.instance.invalidate(a.package);
     }
+    // Icons already on screen only re-read the cache when this changes, so
+    // without it an app that swapped its launcher icon keeps the old bitmap.
+    iconRevision++;
     _applyApps(list);
     _commit();
     unawaited(_preloadIcons());
