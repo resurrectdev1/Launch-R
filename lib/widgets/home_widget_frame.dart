@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'package:flutter/foundation.dart' show Factory;
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -51,11 +53,9 @@ class HomeWidgetFrame extends StatelessWidget {
 
     final view = ClipRRect(
       borderRadius: BorderRadius.circular(_radius),
-      child: AndroidView(
+      child: _NativeWidgetView(
         key: ValueKey('widget-view-${item.wid}'),
-        viewType: LauncherChannel.widgetViewType,
-        creationParams: <String, dynamic>{'id': item.wid},
-        creationParamsCodec: const StandardMessageCodec(),
+        wid: item.wid,
       ),
     );
 
@@ -98,6 +98,77 @@ class HomeWidgetFrame extends StatelessWidget {
             ),
         ],
       ),
+    );
+  }
+}
+
+class _NativeWidgetView extends StatefulWidget {
+  const _NativeWidgetView({super.key, required this.wid});
+
+  final int wid;
+
+  @override
+  State<_NativeWidgetView> createState() => _NativeWidgetViewState();
+}
+
+class _NativeWidgetViewState extends State<_NativeWidgetView> {
+  static const _vertical = 1;
+  static const _horizontal = 2;
+
+  static final _recognizers = <int, Set<Factory<OneSequenceGestureRecognizer>>>{
+    0: <Factory<OneSequenceGestureRecognizer>>{},
+    _vertical: <Factory<OneSequenceGestureRecognizer>>{
+      Factory<VerticalDragGestureRecognizer>(VerticalDragGestureRecognizer.new),
+    },
+    _horizontal: <Factory<OneSequenceGestureRecognizer>>{
+      Factory<HorizontalDragGestureRecognizer>(
+        HorizontalDragGestureRecognizer.new,
+      ),
+    },
+    _vertical | _horizontal: <Factory<OneSequenceGestureRecognizer>>{
+      Factory<VerticalDragGestureRecognizer>(VerticalDragGestureRecognizer.new),
+      Factory<HorizontalDragGestureRecognizer>(
+        HorizontalDragGestureRecognizer.new,
+      ),
+    },
+  };
+
+  MethodChannel? _channel;
+  int _axes = 0;
+
+  void _onCreated(int viewId) {
+    final ch = MethodChannel('${LauncherChannel.widgetViewType}/$viewId');
+    _channel = ch;
+    ch.setMethodCallHandler((call) async {
+      if (call.method == 'scrollAxes') _setAxes(call.arguments);
+      return null;
+    });
+    ch
+        .invokeMethod<int>('getScrollAxes')
+        .then(_setAxes)
+        .catchError((Object _) {});
+  }
+
+  void _setAxes(Object? value) {
+    final axes = (value is int ? value : 0) & (_vertical | _horizontal);
+    if (!mounted || axes == _axes) return;
+    setState(() => _axes = axes);
+  }
+
+  @override
+  void dispose() {
+    _channel?.setMethodCallHandler(null);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AndroidView(
+      viewType: LauncherChannel.widgetViewType,
+      creationParams: <String, dynamic>{'id': widget.wid},
+      creationParamsCodec: const StandardMessageCodec(),
+      gestureRecognizers: _recognizers[_axes],
+      onPlatformViewCreated: _onCreated,
     );
   }
 }
