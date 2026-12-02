@@ -15,6 +15,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 * Custom app icon and name editor only shown in launcher. (to be done)
 * Animation for holding an app in the app drawer search
 
+### Fixed
+
+* Scrollable widgets (e.g. calendar and RSS lists) can be scrolled again instead of dragging the app drawer open. Widgets that can't scroll still let you swipe up for the drawer and swipe between pages.
+
 ---
 
 ## [0.5.4] - 2026-11-16
