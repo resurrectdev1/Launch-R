@@ -148,7 +148,12 @@ class MainActivity : FlutterActivity() {
 
         flutterEngine.platformViewsController.registry.registerViewFactory(
             WIDGET_VIEW_TYPE,
-            LaunchRWidgetFactory(this, widgetHost, widgetManager),
+            LaunchRWidgetFactory(
+                this,
+                widgetHost,
+                widgetManager,
+                flutterEngine.dartExecutor.binaryMessenger,
+            ),
         )
 
         if (!receiverRegistered) {
