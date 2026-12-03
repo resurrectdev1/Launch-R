@@ -19,6 +19,8 @@ class ShellController extends ChangeNotifier {
 
   final AnimationController drawer;
 
+  int lastDrawerPage = 0;
+
   void _syncDrawerDurations() {
     drawer.duration = Motion.slow;
     drawer.reverseDuration = Motion.drawerClose;
