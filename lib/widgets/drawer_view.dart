@@ -65,7 +65,7 @@ enum _ReloadPhase { loading, done, failed }
 enum _Overlay { none, panel, results }
 
 class _DrawerViewState extends State<DrawerView> {
-  final _pages = HomePageController();
+  late final HomePageController _pages;
   final _search = TextEditingController();
   final _focus = FocusNode();
   int _pageCount = 1;
@@ -77,9 +77,13 @@ class _DrawerViewState extends State<DrawerView> {
   @override
   void initState() {
     super.initState();
+    _shell = context.read<ShellController>();
+    final remember = context.read<LauncherSettings>().rememberDrawerPage;
+    _pages = HomePageController(
+      initialPage: remember ? _shell.lastDrawerPage : 0,
+    );
     widget.drawer.addStatusListener(_onDrawerStatus);
     _focus.addListener(_onFocusChanged);
-    _shell = context.read<ShellController>();
     _shell.searchRequest.addListener(_onSearchRequest);
   }
 
@@ -390,6 +394,9 @@ class _DrawerViewState extends State<DrawerView> {
         _pageCount = pages;
         final wantLoop = settings.loopDrawerPages && pages > 1;
         _pages.configure(count: pages, loop: _loopBuilt);
+        if (_shell.lastDrawerPage > pages - 1) {
+          _shell.lastDrawerPage = pages - 1;
+        }
         if (wantLoop != _loopBuilt && !_switching) _switchLoop(wantLoop);
         final cw = (c.maxWidth - 16) / cols;
         final iconSize = drawerIconSize(cw, settings.iconScale);
@@ -426,7 +433,8 @@ class _DrawerViewState extends State<DrawerView> {
                     child: PageView.builder(
                       controller: _pages,
                       itemCount: _loopBuilt ? null : pages,
-                      onPageChanged: (_) {
+                      onPageChanged: (v) {
+                        _shell.lastDrawerPage = _pages.logicalOf(v);
                         if (_focus.hasFocus) _focus.unfocus();
                       },
                       itemBuilder: (context, v) {
