@@ -274,8 +274,8 @@ class _SettingsSheet extends StatelessWidget {
           icon: Icons.interests_outlined,
           title: 'Icons',
           subtitle: s.iconPack == null
-              ? '${s.iconShape.label} · System default'
-              : '${s.iconShape.label} · ${s.iconPackLabel ?? s.iconPack!}',
+              ? '${s.iconShape.fullLabel} · System default'
+              : '${s.iconShape.fullLabel} · ${s.iconPackLabel ?? s.iconPack!}',
           onTap: () => _openPage(context, const _IconsPage()),
         ),
         category(
@@ -722,6 +722,15 @@ class _DrawerPage extends StatelessWidget {
               'own option in Layout',
           value: s.loopDrawerPages,
           onChanged: s.setLoopDrawerPages,
+        ),
+        _switchRow(
+          t,
+          title: 'Remember last page',
+          subtitle: s.rememberDrawerPage
+              ? 'The app drawer opens on the page you were last on'
+              : 'The app drawer always opens on the first page',
+          value: s.rememberDrawerPage,
+          onChanged: s.setRememberDrawerPage,
         ),
         _subHeader(t, 'ORGANIZING'),
         _switchRow(
@@ -1769,7 +1778,9 @@ class _ShapeChoice extends StatelessWidget {
     return Semantics(
       button: true,
       selected: selected,
-      label: '${shape.label} icons',
+      label: shape == IconShape.system
+          ? 'System icon shape'
+          : '${shape.label} icons',
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: () {
