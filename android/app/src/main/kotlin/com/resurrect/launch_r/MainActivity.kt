@@ -82,6 +82,8 @@ class MainActivity : FlutterActivity() {
 
     companion object {
         private const val WIDGET_HOST_ID = 1024
+        private const val SYSTEM_MASK_SIZE = 100
+        private const val SYSTEM_MASK_POINTS = 180
         private const val WIDGET_VIEW_TYPE = "com.resurrect.launch_r/widget"
         private const val REQ_BIND_WIDGET = 7001
         private const val REQ_CONFIGURE_WIDGET = 7002
@@ -295,6 +297,8 @@ class MainActivity : FlutterActivity() {
                 }
                 runOnUiThread { result.success(out) }
             }
+
+            "getSystemIconMask" -> result.success(systemMaskPoints(SYSTEM_MASK_POINTS)?.toList())
 
             "getIcon" -> {
                 val pkg = call.argument<String>("package")
@@ -1314,9 +1318,9 @@ class MainActivity : FlutterActivity() {
     }
 
     private fun shapePath(shape: String, s: Float): Path = when (shape) {
+        "system" -> systemShapePath(s)
         "circle" -> Path().apply { addOval(RectF(0f, 0f, s, s), Path.Direction.CW) }
         "hexagon" -> hexagonPath(s)
-        "square" -> roundRectPath(s, s * 0.08f)
         "teardrop" -> Path().apply {
             val big = s / 2f
             val small = s * 0.12f
@@ -1327,6 +1331,61 @@ class MainActivity : FlutterActivity() {
             )
         }
         else -> squirclePath(s)
+    }
+
+    /**
+     * The device's own adaptive-icon mask (what the stock launcher clips icons
+     * to), in a 0..[SYSTEM_MASK_SIZE] box. Null before Android 8, or if the
+     * platform won't hand it over; callers then fall back to the squircle.
+     */
+    private var systemMaskCache: Path? = null
+    private var systemMaskResolved = false
+
+    @Synchronized
+    private fun systemMask(): Path? {
+        if (systemMaskResolved) return systemMaskCache
+        systemMaskResolved = true
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            try {
+                val probe = AdaptiveIconDrawable(
+                    ColorDrawable(Color.TRANSPARENT),
+                    ColorDrawable(Color.TRANSPARENT),
+                )
+                probe.setBounds(0, 0, SYSTEM_MASK_SIZE, SYSTEM_MASK_SIZE)
+                systemMaskCache = Path(probe.iconMask)
+            } catch (_: Throwable) {
+                systemMaskCache = null
+            }
+        }
+        return systemMaskCache
+    }
+
+    private fun systemShapePath(s: Float): Path {
+        val mask = systemMask() ?: return squirclePath(s)
+        val scale = s / SYSTEM_MASK_SIZE
+        return Path(mask).apply {
+            transform(android.graphics.Matrix().apply { setScale(scale, scale) })
+        }
+    }
+
+    /**
+     * The system mask flattened to [count] points on a 0..1 square, as
+     * x0, y0, x1, y1, ... so Dart can clip folders and previews to the same
+     * outline. Null when the platform has no mask to give.
+     */
+    private fun systemMaskPoints(count: Int): DoubleArray? {
+        val mask = systemMask() ?: return null
+        val measure = android.graphics.PathMeasure(mask, true)
+        val length = measure.length
+        if (length <= 0f) return null
+        val out = DoubleArray(count * 2)
+        val pos = FloatArray(2)
+        for (i in 0 until count) {
+            if (!measure.getPosTan(length * i / count, pos, null)) return null
+            out[i * 2] = (pos[0] / SYSTEM_MASK_SIZE).toDouble().coerceIn(0.0, 1.0)
+            out[i * 2 + 1] = (pos[1] / SYSTEM_MASK_SIZE).toDouble().coerceIn(0.0, 1.0)
+        }
+        return out
     }
 
     private fun hexagonPath(size: Float): Path {
@@ -1354,9 +1413,6 @@ class MainActivity : FlutterActivity() {
         path.close()
         return path
     }
-
-    private fun roundRectPath(s: Float, r: Float): Path =
-        Path().apply { addRoundRect(RectF(0f, 0f, s, s), r, r, Path.Direction.CW) }
 
     private fun squirclePath(size: Float): Path {
         val r = size / 2f
