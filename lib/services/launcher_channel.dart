@@ -69,6 +69,14 @@ class LauncherChannel {
     }),
   );
 
+  Future<List<double>?> getSystemIconMask() async {
+    final r = await _safe(
+      () => _ch.invokeListMethod<double>('getSystemIconMask'),
+    );
+    if (r == null || r.length < 6 || r.length.isOdd) return null;
+    return r;
+  }
+
   Future<List<IconPackInfo>> getIconPacks() async {
     final r = await _safe(() => _ch.invokeListMethod<Map>('getIconPacks'));
     return r?.map(IconPackInfo.fromMap).toList() ?? [];
