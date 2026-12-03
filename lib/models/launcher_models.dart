@@ -9,10 +9,12 @@ enum IconShape {
   circle('Circle'),
   hexagon('Hexagon'),
   teardrop('Teardrop'),
-  square('Square');
+  system('System');
 
   const IconShape(this.label);
   final String label;
+
+  String get fullLabel => this == system ? 'System shape' : label;
 
   static IconShape fromName(String? name) => IconShape.values.firstWhere(
     (s) => s.name == name,
