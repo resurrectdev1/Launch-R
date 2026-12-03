@@ -7,6 +7,7 @@ import 'package:launch_r/models/launcher_models.dart';
 import 'package:launch_r/services/font_service.dart';
 import 'package:launch_r/services/icon_cache.dart';
 import 'package:launch_r/theme/app_fonts.dart';
+import 'package:launch_r/theme/icon_shapes.dart';
 import 'package:launch_r/theme/launch_r_theme.dart';
 import 'package:launch_r/theme/motion.dart';
 
@@ -29,6 +30,7 @@ class LauncherSettings extends ChangeNotifier {
   PageIndicatorStyle _drawerPageIndicator = PageIndicatorStyle.dots;
   bool _loopPages = false;
   bool _loopDrawerPages = false;
+  bool _rememberDrawerPage = false;
   bool _showBadges = false;
   bool _reduceAnimations = false;
   bool _legacyRenderer = false;
@@ -85,6 +87,7 @@ class LauncherSettings extends ChangeNotifier {
   PageIndicatorStyle get drawerPageIndicator => _drawerPageIndicator;
   bool get loopPages => _loopPages;
   bool get loopDrawerPages => _loopDrawerPages;
+  bool get rememberDrawerPage => _rememberDrawerPage;
   bool get showBadges => _showBadges;
   bool get reduceAnimations => _reduceAnimations;
   bool get legacyRenderer => _legacyRenderer;
@@ -177,6 +180,7 @@ class LauncherSettings extends ChangeNotifier {
     );
     _loopPages = p.getBool('loop_pages') ?? false;
     _loopDrawerPages = p.getBool('loop_drawer_pages') ?? false;
+    _rememberDrawerPage = p.getBool('remember_drawer_page') ?? false;
     _lockLayout = p.getBool('lock_layout') ?? false;
     _showBadges = p.getBool('show_badges') ?? false;
     _reduceAnimations = p.getBool('reduce_animations') ?? false;
@@ -203,6 +207,7 @@ class LauncherSettings extends ChangeNotifier {
     _tagBar = p.getBool('tag_bar') ?? false;
     _tagBarPosition = TagBarPosition.fromName(p.getString('tag_bar_position'));
     _iconShape = IconShape.fromName(p.getString('icon_shape'));
+    if (_iconShape == IconShape.system) await SystemIconMask.ensureLoaded();
     _holdAnimation = HoldAnimation.fromName(p.getString('hold_animation'));
     _themedIcons = p.getBool('themed_icons') ?? false;
     _textScale = (p.getDouble('text_scale') ?? 1.0)
@@ -448,6 +453,13 @@ class LauncherSettings extends ChangeNotifier {
     await _prefs?.setBool('loop_drawer_pages', v);
   }
 
+  Future<void> setRememberDrawerPage(bool v) async {
+    if (v == _rememberDrawerPage) return;
+    _rememberDrawerPage = v;
+    notifyListeners();
+    await _prefs?.setBool('remember_drawer_page', v);
+  }
+
   Future<void> setDoubleTapLock(bool v) async {
     if (v == _doubleTapLock) return;
     _doubleTapLock = v;
@@ -604,6 +616,8 @@ class LauncherSettings extends ChangeNotifier {
   }
 
   Future<void> setIconShape(IconShape v) async {
+    if (v == _iconShape) return;
+    if (v == IconShape.system) await SystemIconMask.ensureLoaded();
     if (v == _iconShape) return;
     _iconShape = v;
     notifyListeners();
