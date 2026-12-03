@@ -10,6 +10,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 > Changes staged for the next release go here. Move them down when you cut a tag.
 
+---
+
+## [0.5.6] - 2026-12-02
+
 ### Added
 
 * "System" icon shape in Settings -> Icons (replaces Square), which uses the same shape your device gives app icons. Off unless you pick it.
