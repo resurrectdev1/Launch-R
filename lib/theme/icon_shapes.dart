@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:launch_r/models/launcher_models.dart';
+import 'package:launch_r/services/launcher_channel.dart';
 
 Path iconShapePath(IconShape shape, Size size) {
   final rect = Offset.zero & size;
@@ -10,9 +11,6 @@ Path iconShapePath(IconShape shape, Size size) {
       return Path()..addOval(rect);
     case IconShape.hexagon:
       return _hexagonPath(size);
-    case IconShape.square:
-      return Path()
-        ..addRRect(RRect.fromRectAndRadius(rect, Radius.circular(w * 0.08)));
     case IconShape.teardrop:
       final big = Radius.circular(w / 2);
       return Path()..addRRect(
@@ -24,27 +22,84 @@ Path iconShapePath(IconShape shape, Size size) {
           bottomRight: Radius.circular(w * 0.12),
         ),
       );
+    case IconShape.system:
+      return SystemIconMask.pathFor(size) ?? _squirclePath(size);
     case IconShape.squircle:
-      const n = 4.6;
-      const steps = 160;
-      final rx = size.width / 2;
-      final ry = size.height / 2;
-      final path = Path();
-      for (var i = 0; i <= steps; i++) {
-        final t = 2 * math.pi * i / steps;
-        final c = math.cos(t);
-        final s = math.sin(t);
-        final x = rx + rx * c.sign * math.pow(c.abs(), 2 / n).toDouble();
-        final y = ry + ry * s.sign * math.pow(s.abs(), 2 / n).toDouble();
-        if (i == 0) {
-          path.moveTo(x, y);
-        } else {
-          path.lineTo(x, y);
-        }
-      }
-      return path..close();
+      return _squirclePath(size);
   }
 }
+
+Path _squirclePath(Size size) {
+  const n = 4.6;
+  const steps = 160;
+  final rx = size.width / 2;
+  final ry = size.height / 2;
+  final path = Path();
+  for (var i = 0; i <= steps; i++) {
+    final t = 2 * math.pi * i / steps;
+    final c = math.cos(t);
+    final s = math.sin(t);
+    final x = rx + rx * c.sign * math.pow(c.abs(), 2 / n).toDouble();
+    final y = ry + ry * s.sign * math.pow(s.abs(), 2 / n).toDouble();
+    if (i == 0) {
+      path.moveTo(x, y);
+    } else {
+      path.lineTo(x, y);
+    }
+  }
+  return path..close();
+}
+
+class SystemIconMask {
+  SystemIconMask._();
+
+  static List<Offset>? _points;
+  static bool _tried = false;
+
+  static bool get available => _points != null;
+
+  static double areaRatio = 1.0;
+
+  static Future<void> ensureLoaded() async {
+    if (_points != null || _tried) return;
+    _tried = true;
+    final raw = await LauncherChannel.instance.getSystemIconMask();
+    if (raw == null) return;
+    final pts = <Offset>[
+      for (var i = 0; i + 1 < raw.length; i += 2) Offset(raw[i], raw[i + 1]),
+    ];
+    var twice = 0.0;
+    for (var i = 0; i < pts.length; i++) {
+      final a = pts[i];
+      final b = pts[(i + 1) % pts.length];
+      twice += a.dx * b.dy - b.dx * a.dy;
+    }
+    areaRatio = (twice / 2).abs().clamp(0.0, 1.0).toDouble();
+    _points = pts;
+  }
+
+  static Path? pathFor(Size size) {
+    final pts = _points;
+    if (pts == null) return null;
+    final path = Path();
+    for (var i = 0; i < pts.length; i++) {
+      final x = pts[i].dx * size.width;
+      final y = pts[i].dy * size.height;
+      if (i == 0) {
+        path.moveTo(x, y);
+      } else {
+        path.lineTo(x, y);
+      }
+    }
+    return path..close();
+  }
+}
+
+double iconShapeFit(IconShape shape) => switch (shape) {
+  IconShape.circle || IconShape.teardrop => 0.82,
+  IconShape.system => SystemIconMask.areaRatio < 0.85 ? 0.82 : 1.0,
+  _ => 1.0,
+};
 
 class IconShapeClipper extends CustomClipper<Path> {
   const IconShapeClipper(this.shape);
