@@ -111,9 +111,7 @@ class FolderGlyph extends StatelessWidget {
     final shape = context.select<LauncherSettings, IconShape>(
       (s) => s.iconShape,
     );
-    final fit = shape == IconShape.circle || shape == IconShape.teardrop
-        ? 0.82
-        : 1.0;
+    final fit = iconShapeFit(shape);
     final shown = pkgs.take(9).toList();
     final n = shown.length;
 
