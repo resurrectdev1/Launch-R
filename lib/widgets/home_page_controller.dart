@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 class HomePageController extends PageController {
-  HomePageController();
+  HomePageController({super.initialPage});
 
   static const int _loops = 1000;
 
