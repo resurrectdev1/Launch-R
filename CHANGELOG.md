@@ -12,7 +12,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Added
 
-* Custom app icon and name editor only shown in launcher. (to be done)
+* "System" icon shape in Settings -> Icons (replaces Square), which uses the same shape your device gives app icons. Off unless you pick it.
+* "Remember last page" in Settings -> App drawer: reopen the app drawer on the page you were last on instead of the first. Off by default.
 * Animation for holding an app in the app drawer search
 
 ### Fixed
