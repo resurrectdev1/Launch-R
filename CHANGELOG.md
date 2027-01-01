@@ -14,6 +14,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 * `CONTRIBUTING.md` with setup steps, code style and architecture notes.
 * Comments throughout the code to make it easier to follow.
+* Custom icon shape in Settings -> Icons: set the corners, roundness, star depth and rotation.
+* Custom hold animation: mix swing, wiggle, pulse, bounce and tilt, and set the speed.
 
 ### Fixed
 
