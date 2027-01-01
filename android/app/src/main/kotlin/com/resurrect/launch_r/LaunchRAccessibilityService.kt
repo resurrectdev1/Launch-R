@@ -5,6 +5,7 @@ import android.content.Intent
 import android.os.Build
 import android.view.accessibility.AccessibilityEvent
 
+// Used for gestures that need accessibility access, such as locking the screen.
 class LaunchRAccessibilityService : AccessibilityService() {
 
     companion object {

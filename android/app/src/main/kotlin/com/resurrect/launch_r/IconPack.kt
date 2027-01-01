@@ -8,6 +8,7 @@ import android.graphics.drawable.Drawable
 import android.util.Xml
 import org.xmlpull.v1.XmlPullParser
 
+// Reads the icons from an installed icon pack.
 class IconPack private constructor(
     val pkg: String,
     private val res: Resources,

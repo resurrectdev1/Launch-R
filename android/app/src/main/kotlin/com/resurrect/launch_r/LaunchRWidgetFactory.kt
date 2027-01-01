@@ -19,6 +19,7 @@ import io.flutter.plugin.common.StandardMessageCodec
 import io.flutter.plugin.platform.PlatformView
 import io.flutter.plugin.platform.PlatformViewFactory
 
+// Creates the native views that show widgets inside Flutter.
 class LaunchRWidgetFactory(
     private val activity: Activity,
     private val host: AppWidgetHost,

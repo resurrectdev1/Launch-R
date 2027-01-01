@@ -4,6 +4,7 @@ import android.app.Notification
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 
+// Counts notifications for the icon badges.
 class LaunchRNotificationListener : NotificationListenerService() {
 
     companion object {
