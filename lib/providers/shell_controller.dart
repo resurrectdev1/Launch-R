@@ -123,6 +123,7 @@ class ShellController extends ChangeNotifier {
     Rect? from,
     bool peek = false,
   }) {
+    FocusManager.instance.primaryFocus?.unfocus();
     folder = OpenFolder(zone, fid, from: from);
     folderClosing = false;
     renameRequested = rename;
