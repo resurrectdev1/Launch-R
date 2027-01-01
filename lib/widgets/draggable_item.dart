@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import 'package:launch_r/models/custom_style.dart';
 import 'package:launch_r/models/launcher_models.dart';
 import 'package:launch_r/providers/launcher_model.dart';
 import 'package:launch_r/providers/launcher_settings.dart';
@@ -76,6 +77,9 @@ class _DraggableItemState extends State<DraggableItem> {
     final holdAnimation = context.select<LauncherSettings, HoldAnimation>(
       (s) => s.holdAnimation,
     );
+    final customHold = context.select<LauncherSettings, CustomHold>(
+      (s) => s.customHold,
+    );
     final data = DragData(
       item: widget.item,
       zone: widget.zone,
@@ -128,6 +132,7 @@ class _DraggableItemState extends State<DraggableItem> {
                         height: fs.height,
                         child: HoldAnimator(
                           style: holdAnimation,
+                          custom: customHold,
                           child: Center(child: widget.feedback),
                         ),
                       ),

@@ -60,16 +60,21 @@ class LauncherChannel {
     String pkg, {
     int size = 192,
     IconShape shape = IconShape.squircle,
+    List<double>? points,
     ThemedIconStyle? themed,
   }) => _safe(
     () => _ch.invokeMethod<Uint8List>('getIcon', {
       'package': pkg,
       'size': size,
-      'shape': shape.name,
+      'shape': _shapeArg(shape, points),
       if (themed != null) 'themedBg': themed.bg,
       if (themed != null) 'themedFg': themed.fg,
     }),
   );
+
+  /// A custom shape travels as "custom:x,y,x,y,..." so Android can clip to it.
+  static String _shapeArg(IconShape shape, List<double>? points) =>
+      points == null ? shape.name : '${shape.name}:${points.join(',')}';
 
   Future<List<double>?> getSystemIconMask() async {
     final r = await _safe(
@@ -171,12 +176,13 @@ class LauncherChannel {
     String id, {
     int size = 192,
     IconShape shape = IconShape.squircle,
+    List<double>? points,
   }) => _safe(
     () => _ch.invokeMethod<Uint8List>('getShortcutIcon', {
       'package': pkg,
       'id': id,
       'size': size,
-      'shape': shape.name,
+      'shape': _shapeArg(shape, points),
     }),
   );
 

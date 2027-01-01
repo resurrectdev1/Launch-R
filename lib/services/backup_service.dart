@@ -173,7 +173,7 @@ class BackupService {
     await settings.reload();
     await history.reload();
     await model.reloadFromPrefs();
-    model.applyIconShape(settings.iconShape);
+    model.applyIconShape(settings.iconShape, settings.customShape);
     final pack = settings.iconPack;
     final ok = await model.applyIconPack(pack);
     if (!ok && pack != null) await settings.setIconPack(null, null);

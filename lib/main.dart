@@ -24,7 +24,9 @@ Future<void> main() async {
 
   try {
     await settings.init();
-    IconCache.instance.shape = settings.iconShape;
+    IconCache.instance
+      ..shape = settings.iconShape
+      ..custom = settings.customShape;
   } catch (e, s) {
     debugPrint('Launch-R: settings init failed: $e\n$s');
   }

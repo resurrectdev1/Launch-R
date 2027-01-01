@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:launch_r/models/custom_style.dart';
 import 'package:launch_r/models/launcher_models.dart';
 import 'package:launch_r/services/launcher_channel.dart';
 
@@ -27,6 +28,39 @@ Path iconShapePath(IconShape shape, Size size) {
       return SystemIconMask.pathFor(size) ?? _squirclePath(size);
     case IconShape.squircle:
       return _squirclePath(size);
+    case IconShape.custom:
+      return pathFromPoints(CustomShapeMask.points, size);
+  }
+}
+
+/// Builds a closed path from x,y pairs in a 0..1 box.
+Path pathFromPoints(List<double> pts, Size size) {
+  final path = Path()..moveTo(pts[0] * size.width, pts[1] * size.height);
+  for (var i = 2; i + 1 < pts.length; i += 2) {
+    path.lineTo(pts[i] * size.width, pts[i + 1] * size.height);
+  }
+  return path..close();
+}
+
+/// The saved custom shape, kept here so any widget can clip to it.
+class CustomShapeMask {
+  CustomShapeMask._();
+
+  static List<double> points = const CustomShape().points();
+  static double areaRatio = _area(points);
+
+  static void set(CustomShape shape) {
+    points = shape.points();
+    areaRatio = _area(points);
+  }
+
+  static double _area(List<double> p) {
+    var twice = 0.0;
+    for (var i = 0; i + 1 < p.length; i += 2) {
+      final j = (i + 2) % p.length;
+      twice += p[i] * p[j + 1] - p[j] * p[i + 1];
+    }
+    return (twice / 2).abs();
   }
 }
 
@@ -100,6 +134,11 @@ class SystemIconMask {
 double iconShapeFit(IconShape shape) => switch (shape) {
   IconShape.circle || IconShape.teardrop => 0.82,
   IconShape.system => SystemIconMask.areaRatio < 0.85 ? 0.82 : 1.0,
+  // Smaller shapes need smaller contents so folder icons aren't cut off.
+  IconShape.custom =>
+    CustomShapeMask.areaRatio < 0.5
+        ? 0.66
+        : (CustomShapeMask.areaRatio < 0.85 ? 0.82 : 1.0),
   _ => 1.0,
 };
 
@@ -111,7 +150,9 @@ class IconShapeClipper extends CustomClipper<Path> {
   Path getClip(Size size) => iconShapePath(shape, size);
 
   @override
-  bool shouldReclip(IconShapeClipper old) => old.shape != shape;
+  // The custom shape can change while the enum stays the same.
+  bool shouldReclip(IconShapeClipper old) =>
+      old.shape != shape || shape == IconShape.custom;
 }
 
 Path _hexagonPath(Size size) {

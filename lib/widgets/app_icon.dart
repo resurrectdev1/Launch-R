@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:launch_r/models/custom_style.dart';
 import 'package:launch_r/models/launcher_models.dart';
 import 'package:launch_r/providers/launcher_model.dart';
 import 'package:launch_r/providers/launcher_settings.dart';
@@ -110,8 +111,9 @@ class FolderGlyph extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final shape = context.select<LauncherSettings, IconShape>(
-      (s) => s.iconShape,
+    // Also watch the custom shape, so folders redraw when it is edited.
+    final (shape, _) = context.select<LauncherSettings, (IconShape, CustomShape)>(
+      (s) => (s.iconShape, s.customShape),
     );
     final fit = iconShapeFit(shape);
     final shown = pkgs.take(9).toList();

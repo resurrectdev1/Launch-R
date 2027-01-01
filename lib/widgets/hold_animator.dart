@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:launch_r/models/custom_style.dart';
 import 'package:launch_r/models/launcher_models.dart';
 import 'package:launch_r/theme/motion.dart';
 
@@ -10,12 +11,16 @@ class HoldAnimator extends StatefulWidget {
     required this.style,
     required this.child,
     this.intensity = 1.0,
+    this.custom = const CustomHold(),
   });
 
   final HoldAnimation style;
   final Widget child;
 
   final double intensity;
+
+  /// Used only when [style] is custom.
+  final CustomHold custom;
 
   @override
   State<HoldAnimator> createState() => _HoldAnimatorState();
@@ -25,7 +30,8 @@ class _HoldAnimatorState extends State<HoldAnimator>
     with SingleTickerProviderStateMixin {
   late final AnimationController _c = AnimationController(vsync: this);
 
-  static Duration _period(HoldAnimation a) => switch (a) {
+  Duration _period(HoldAnimation a) => switch (a) {
+    HoldAnimation.custom => Duration(milliseconds: widget.custom.periodMs),
     HoldAnimation.sway => const Duration(milliseconds: 900),
     HoldAnimation.wiggle => const Duration(milliseconds: 280),
     HoldAnimation.pulse => const Duration(milliseconds: 800),
@@ -47,7 +53,8 @@ class _HoldAnimatorState extends State<HoldAnimator>
   @override
   void didUpdateWidget(HoldAnimator old) {
     super.didUpdateWidget(old);
-    if (old.style != widget.style) {
+    if (old.style != widget.style ||
+        old.custom.periodMs != widget.custom.periodMs) {
       _c.stop();
       _start();
     }
@@ -91,6 +98,32 @@ class _HoldAnimatorState extends State<HoldAnimator>
             ..rotateX(math.sin(t * tau) * 0.28 * k)
             ..rotateY(math.cos(t * tau) * 0.28 * k),
           child: child,
+        );
+      case HoldAnimation.custom:
+        // Every movement repeats a whole number of times, so the loop is seamless.
+        final c = widget.custom;
+        final wave = math.sin(t * tau);
+        Widget out = Transform(
+          alignment: Alignment.center,
+          transform: Matrix4.identity()
+            ..setEntry(3, 2, 0.002)
+            ..rotateX(wave * 0.4 * c.tilt * k)
+            ..rotateY(math.cos(t * tau) * 0.4 * c.tilt * k),
+          child: child,
+        );
+        out = Transform.scale(scale: 1 + wave * 0.14 * c.pulse * k, child: out);
+        out = Transform.rotate(
+          angle: math.sin(t * tau * 3) * 0.1 * c.wiggle * k,
+          child: out,
+        );
+        out = Transform.rotate(
+          angle: wave * 0.14 * c.swing * k,
+          alignment: Alignment.topCenter,
+          child: out,
+        );
+        return Transform.translate(
+          offset: Offset(0, -math.sin(t * math.pi).abs() * 16 * c.bounce * k),
+          child: out,
         );
     }
   }

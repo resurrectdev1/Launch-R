@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
+import 'package:launch_r/models/custom_style.dart';
 import 'package:launch_r/models/launcher_models.dart';
 import 'package:launch_r/services/launcher_channel.dart';
 
@@ -12,6 +13,9 @@ class IconCache {
   final Map<String, Future<Uint8List?>> _pending = {};
 
   IconShape shape = IconShape.squircle;
+  CustomShape custom = const CustomShape();
+  List<double>? get _points =>
+      shape == IconShape.custom ? custom.points() : null;
   ThemedIconStyle? themed;
 
   int _gen = 0;
@@ -34,12 +38,14 @@ class IconCache {
           ? await LauncherChannel.instance.getIcon(
               pkg,
               shape: shape,
+              points: _points,
               themed: themed,
             )
           : await LauncherChannel.instance.getShortcutIcon(
               pkg,
               shortcutId,
               shape: shape,
+              points: _points,
             );
       if (gen != _gen) {
         return load(pkg, shortcutId: shortcutId);

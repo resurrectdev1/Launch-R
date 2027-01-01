@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:launch_r/models/custom_style.dart';
 import 'package:launch_r/models/launcher_models.dart';
 import 'package:launch_r/models/layout_models.dart';
 import 'package:launch_r/services/fuzzy_search.dart';
@@ -335,10 +336,13 @@ class LauncherModel extends ChangeNotifier with WidgetsBindingObserver {
     unawaited(_preloadIcons());
   }
 
-  void applyIconShape(IconShape shape) {
-    if (IconCache.instance.shape == shape) return;
-    IconCache.instance
+  void applyIconShape(IconShape shape, CustomShape custom) {
+    final cache = IconCache.instance;
+    final sameCustom = shape != IconShape.custom || cache.custom == custom;
+    if (cache.shape == shape && sameCustom) return;
+    cache
       ..shape = shape
+      ..custom = custom
       ..clear();
     iconRevision++;
     notifyListeners();

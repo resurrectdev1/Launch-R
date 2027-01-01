@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:launch_r/models/gesture_models.dart';
 import 'package:launch_r/models/layout_models.dart';
+import 'package:launch_r/models/custom_style.dart';
 import 'package:launch_r/models/launcher_models.dart';
 import 'package:launch_r/services/font_service.dart';
 import 'package:launch_r/services/icon_cache.dart';
@@ -56,6 +57,8 @@ class LauncherSettings extends ChangeNotifier {
   bool _boldText = false;
   IconShape _iconShape = IconShape.squircle;
   HoldAnimation _holdAnimation = HoldAnimation.sway;
+  CustomShape _customShape = const CustomShape();
+  CustomHold _customHold = const CustomHold();
   bool _themedIcons = false;
   String? _fontId;
   String? _customFontPath;
@@ -141,6 +144,8 @@ class LauncherSettings extends ChangeNotifier {
   static const double maxIconScale = 1.15;
   IconShape get iconShape => _iconShape;
   HoldAnimation get holdAnimation => _holdAnimation;
+  CustomShape get customShape => _customShape;
+  CustomHold get customHold => _customHold;
   bool get ownBackground => _ownBackground;
   String? get backgroundPath => _backgroundPath;
   bool get themedIcons => _themedIcons;
@@ -210,6 +215,9 @@ class LauncherSettings extends ChangeNotifier {
     _iconShape = IconShape.fromName(p.getString('icon_shape'));
     if (_iconShape == IconShape.system) await SystemIconMask.ensureLoaded();
     _holdAnimation = HoldAnimation.fromName(p.getString('hold_animation'));
+    _customShape = CustomShape.decode(p.getString('custom_icon_shape'));
+    CustomShapeMask.set(_customShape);
+    _customHold = CustomHold.decode(p.getString('custom_hold_animation'));
     _themedIcons = p.getBool('themed_icons') ?? false;
     _textScale = (p.getDouble('text_scale') ?? 1.0)
         .clamp(minTextScale, maxTextScale)
@@ -232,7 +240,9 @@ class LauncherSettings extends ChangeNotifier {
 
   Future<void> reload() async {
     await init();
-    IconCache.instance.shape = _iconShape;
+    IconCache.instance
+      ..shape = _iconShape
+      ..custom = _customShape;
     notifyListeners();
   }
 
@@ -630,6 +640,21 @@ class LauncherSettings extends ChangeNotifier {
     _holdAnimation = v;
     notifyListeners();
     await _prefs?.setString('hold_animation', v.name);
+  }
+
+  Future<void> setCustomShape(CustomShape v) async {
+    if (v == _customShape) return;
+    _customShape = v;
+    CustomShapeMask.set(v);
+    notifyListeners();
+    await _prefs?.setString('custom_icon_shape', v.encode());
+  }
+
+  Future<void> setCustomHold(CustomHold v) async {
+    if (v == _customHold) return;
+    _customHold = v;
+    notifyListeners();
+    await _prefs?.setString('custom_hold_animation', v.encode());
   }
 
   Future<void> setThemedIcons(bool v) async {

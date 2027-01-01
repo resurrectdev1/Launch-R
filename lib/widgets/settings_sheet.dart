@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import 'package:launch_r/models/custom_style.dart';
 import 'package:launch_r/models/gesture_models.dart';
 import 'package:launch_r/models/launcher_models.dart';
 import 'package:launch_r/models/layout_models.dart';
@@ -15,6 +16,7 @@ import 'package:launch_r/theme/launch_r_theme.dart';
 import 'package:launch_r/theme/motion.dart';
 import 'package:launch_r/widgets/about_sheet.dart';
 import 'package:launch_r/widgets/accent_picker_sheet.dart';
+import 'package:launch_r/widgets/custom_style_sheets.dart';
 import 'package:launch_r/widgets/drawer_preview.dart';
 import 'package:launch_r/widgets/drawer_view.dart';
 import 'package:launch_r/widgets/font_sheet.dart';
@@ -1177,8 +1179,13 @@ class _IconsPage extends StatelessWidget {
                   shape: shape,
                   selected: s.iconShape == shape,
                   onTap: () {
+                    // Custom opens its editor, which applies it on Save.
+                    if (shape == IconShape.custom) {
+                      showCustomShapeEditor(context);
+                      return;
+                    }
                     unawaited(s.setIconShape(shape));
-                    model.applyIconShape(shape);
+                    model.applyIconShape(shape, s.customShape);
                   },
                 ),
             ],
@@ -1196,7 +1203,14 @@ class _IconsPage extends StatelessWidget {
                   animation: a,
                   shape: s.iconShape,
                   selected: s.holdAnimation == a,
-                  onTap: () => unawaited(s.setHoldAnimation(a)),
+                  custom: s.customHold,
+                  onTap: () {
+                    if (a == HoldAnimation.custom) {
+                      showCustomHoldEditor(context);
+                      return;
+                    }
+                    unawaited(s.setHoldAnimation(a));
+                  },
                 ),
             ],
           ),
@@ -1829,12 +1843,14 @@ class _HoldAnimChoice extends StatelessWidget {
   const _HoldAnimChoice({
     required this.animation,
     required this.shape,
+    required this.custom,
     required this.selected,
     required this.onTap,
   });
 
   final HoldAnimation animation;
   final IconShape shape;
+  final CustomHold custom;
   final bool selected;
   final VoidCallback onTap;
 
@@ -1861,6 +1877,7 @@ class _HoldAnimChoice extends StatelessWidget {
                 child: Center(
                   child: HoldAnimator(
                     style: animation,
+                    custom: custom,
                     intensity: 0.8,
                     child: SizedBox(
                       width: 44,

@@ -11,7 +11,8 @@ enum IconShape {
   circle('Circle'),
   hexagon('Hexagon'),
   teardrop('Teardrop'),
-  system('System');
+  system('System'),
+  custom('Custom');
 
   const IconShape(this.label);
   final String label;
@@ -29,7 +30,8 @@ enum HoldAnimation {
   wiggle('Wiggle'),
   pulse('Pulse'),
   bounce('Bounce'),
-  tilt('Tilt');
+  tilt('Tilt'),
+  custom('Custom');
 
   const HoldAnimation(this.label);
   final String label;
