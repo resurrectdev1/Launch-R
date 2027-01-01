@@ -51,6 +51,7 @@ import kotlin.math.pow
 import kotlin.math.sign
 import kotlin.math.sin
 
+// Android side of the launcher: answers the Flutter calls in launcher_channel.dart.
 class MainActivity : FlutterActivity() {
 
     private val channelName = "com.resurrect.launch_r/launcher"
@@ -98,6 +99,7 @@ class MainActivity : FlutterActivity() {
         private const val MAX_SHORTCUTS = 4
     }
 
+    // Tells Flutter when apps change, and reloads the icon pack if it was updated.
     private val packageReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
             val action = intent?.action
@@ -122,6 +124,7 @@ class MainActivity : FlutterActivity() {
 
     override fun getBackgroundMode(): BackgroundMode = BackgroundMode.transparent
 
+    // Turns off the Impeller renderer if "legacy renderer" is enabled.
     override fun getFlutterShellArgs(): FlutterShellArgs {
         val args = super.getFlutterShellArgs()
         val prefs = getSharedPreferences("FlutterSharedPreferences", Context.MODE_PRIVATE)
@@ -131,6 +134,7 @@ class MainActivity : FlutterActivity() {
         return args
     }
 
+    // Relaunches the home activity, then kills the old process.
     private fun restartApp() {
         val intent = Intent(Intent.ACTION_MAIN)
             .addCategory(Intent.CATEGORY_HOME)
@@ -189,6 +193,7 @@ class MainActivity : FlutterActivity() {
         super.onStop()
     }
 
+    // Delivers the answers from system screens (pickers, widget setup, voice).
     @Suppress("DEPRECATION")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         when (requestCode) {
@@ -240,6 +245,7 @@ class MainActivity : FlutterActivity() {
         capturePinRequest(intent)
     }
 
+    // Pressing Home while already on the launcher arrives here.
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         if (capturePinRequest(intent)) {
@@ -281,6 +287,7 @@ class MainActivity : FlutterActivity() {
         super.onDestroy()
     }
 
+    // Routes each method call from Flutter.
     @Suppress("DEPRECATION")
     private fun handle(call: MethodCall, result: MethodChannel.Result) {
         when (call.method) {
@@ -934,6 +941,7 @@ class MainActivity : FlutterActivity() {
         }
     }
 
+    // Step 1 of adding a widget: ask for permission to bind it if needed.
     @Suppress("DEPRECATION")
     private fun addWidget(component: String?, result: MethodChannel.Result) {
         val cn = component?.let { ComponentName.unflattenFromString(it) }
@@ -963,6 +971,7 @@ class MainActivity : FlutterActivity() {
         }
     }
 
+    // Step 2: open the widget's own setup screen, if it has one.
     @Suppress("DEPRECATION")
     private fun continueWidgetAfterBind() {
         val p = pendingWidget ?: return
@@ -1003,6 +1012,7 @@ class MainActivity : FlutterActivity() {
         }
     }
 
+    // Step 3: report the widget id, or free it if the user cancelled.
     private fun finishPendingWidget(ok: Boolean) {
         val p = pendingWidget ?: return
         pendingWidget = null
@@ -1137,6 +1147,8 @@ class MainActivity : FlutterActivity() {
         return encode(bmp)
     }
 
+    // Renders an icon. An icon pack wins; otherwise the icon is themed if possible,
+    // then clipped to the chosen shape.
     private fun renderIcon(
         pkg: String,
         size: Int,
@@ -1185,6 +1197,8 @@ class MainActivity : FlutterActivity() {
         return stream.toByteArray()
     }
 
+    // Uses the app's monochrome layer if it has one, else tints its foreground.
+    // Returns false if that would not look like an icon.
     private fun drawThemedAdaptive(
         icon: AdaptiveIconDrawable,
         canvas: Canvas,
@@ -1317,7 +1331,20 @@ class MainActivity : FlutterActivity() {
         return encode(bmp)
     }
 
-    private fun shapePath(shape: String, s: Float): Path = when (shape) {
+    /** "custom:x,y,x,y,..." with values 0..1. Null if it isn't a usable outline. */
+    private fun customPath(shape: String, s: Float): Path? {
+        val v = shape.removePrefix("custom:").split(',').map { it.toFloatOrNull() ?: return null }
+        if (v.size < 6 || v.size % 2 != 0) return null
+        return Path().apply {
+            moveTo(v[0] * s, v[1] * s)
+            for (i in 2 until v.size step 2) lineTo(v[i] * s, v[i + 1] * s)
+            close()
+        }
+    }
+
+    private fun shapePath(shape: String, s: Float): Path = if (shape.startsWith("custom:")) {
+        customPath(shape, s) ?: squirclePath(s)
+    } else when (shape) {
         "system" -> systemShapePath(s)
         "circle" -> Path().apply { addOval(RectF(0f, 0f, s, s), Path.Direction.CW) }
         "hexagon" -> hexagonPath(s)
