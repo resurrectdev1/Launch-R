@@ -7,6 +7,7 @@ import 'package:launch_r/theme/motion.dart';
 import 'package:launch_r/widgets/launch_r_sheet.dart';
 import 'package:launch_r/widgets/app_icon.dart';
 
+/// Rename, delete and assign tags.
 void showTagManager(BuildContext context) {
   showModalBottomSheet<void>(
     context: context,

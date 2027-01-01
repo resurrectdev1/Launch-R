@@ -32,6 +32,7 @@ enum TagBarPosition {
   }
 }
 
+/// Minimum and maximum grid sizes.
 class GridLimits {
   const GridLimits._();
 
@@ -43,6 +44,7 @@ class GridLimits {
   static const int maxDrawerCols = 6;
 }
 
+/// Preview of the layout after a home grid resize.
 class GridPlan {
   const GridPlan({
     required this.cols,

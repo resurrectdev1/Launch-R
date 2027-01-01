@@ -25,6 +25,7 @@ const _presets = <Color>[
 String hexOfColor(Color c) =>
     (c.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0').toUpperCase();
 
+/// Sheet for choosing the accent colour.
 Future<bool> showAccentPicker(BuildContext context) async {
   final changed = await showModalBottomSheet<bool>(
     context: context,

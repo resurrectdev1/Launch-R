@@ -16,6 +16,7 @@ import 'package:launch_r/widgets/home_preview.dart';
 import 'package:launch_r/widgets/settings_sheet.dart';
 import 'package:launch_r/widgets/widget_picker_sheet.dart';
 
+/// Menu overlay for managing the home screen and its pages.
 class HomeMenu extends StatelessWidget {
   const HomeMenu({super.key, required this.homePages});
   final HomePageController homePages;

@@ -18,6 +18,7 @@ void launcherTapFeedback(BuildContext context) {
   unawaited(HapticFeedback.selectionClick());
 }
 
+/// Launches an app, animating from the tapped icon.
 void launchFrom(BuildContext context, String pkg) {
   launcherTapFeedback(context);
   Rect? from;
@@ -36,6 +37,7 @@ void launchFrom(BuildContext context, String pkg) {
   );
 }
 
+/// Handles a tap on an app, folder or shortcut.
 void openItem(BuildContext context, LItem item, Zone zone) {
   switch (item) {
     case AppItem(:final pkg):
@@ -289,6 +291,7 @@ class _MenuLayout extends SingleChildLayoutDelegate {
       anchor != old.anchor || padding != old.padding;
 }
 
+/// The long-press menu.
 Future<void> showItemMenu(
   BuildContext context,
   Offset pos,

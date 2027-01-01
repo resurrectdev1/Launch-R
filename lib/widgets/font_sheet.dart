@@ -9,6 +9,7 @@ import 'package:launch_r/theme/launch_r_theme.dart';
 import 'package:launch_r/widgets/launch_r_sheet.dart';
 import 'package:launch_r/theme/motion.dart';
 
+/// Sheet for choosing a font.
 void showFontPicker(BuildContext context) {
   showModalBottomSheet<void>(
     context: context,

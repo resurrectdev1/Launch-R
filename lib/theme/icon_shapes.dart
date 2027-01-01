@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:launch_r/models/launcher_models.dart';
 import 'package:launch_r/services/launcher_channel.dart';
 
+/// Returns the outline used to clip icons.
 Path iconShapePath(IconShape shape, Size size) {
   final rect = Offset.zero & size;
   final w = size.width;
@@ -50,6 +51,7 @@ Path _squirclePath(Size size) {
   return path..close();
 }
 
+/// The device's own icon shape, fetched from Android.
 class SystemIconMask {
   SystemIconMask._();
 

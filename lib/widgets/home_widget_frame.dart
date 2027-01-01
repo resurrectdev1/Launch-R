@@ -13,6 +13,7 @@ import 'package:launch_r/widgets/draggable_item.dart';
 import 'package:launch_r/widgets/item_actions.dart';
 import 'package:launch_r/theme/motion.dart';
 
+/// Holds a widget on the home screen.
 class HomeWidgetFrame extends StatelessWidget {
   const HomeWidgetFrame({
     super.key,
@@ -102,6 +103,7 @@ class HomeWidgetFrame extends StatelessWidget {
   }
 }
 
+/// Embeds the real Android widget.
 class _NativeWidgetView extends StatefulWidget {
   const _NativeWidgetView({super.key, required this.wid});
 
@@ -192,6 +194,7 @@ class _FadeIn extends StatelessWidget {
   }
 }
 
+/// Handles for resizing a widget.
 class _ResizeOverlay extends StatefulWidget {
   const _ResizeOverlay({
     required this.item,

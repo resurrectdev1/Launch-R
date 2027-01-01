@@ -7,6 +7,7 @@ import 'package:launch_r/providers/launcher_model.dart';
 import 'package:launch_r/theme/launch_r_theme.dart';
 import 'package:launch_r/theme/motion.dart';
 
+/// Sheet for resizing a widget with steppers.
 void showWidgetResizeSheet(BuildContext context, int wid) {
   showModalBottomSheet<void>(
     context: context,

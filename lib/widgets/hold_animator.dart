@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:launch_r/models/launcher_models.dart';
 import 'package:launch_r/theme/motion.dart';
 
+/// Animation played while an item is held.
 class HoldAnimator extends StatefulWidget {
   const HoldAnimator({
     super.key,

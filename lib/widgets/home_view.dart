@@ -19,6 +19,7 @@ import 'package:launch_r/widgets/page_dots.dart';
 import 'package:launch_r/widgets/page_haptics.dart';
 import 'package:launch_r/widgets/home_widget_frame.dart';
 
+/// The home screen: pages and dock.
 class HomeView extends StatefulWidget {
   const HomeView({super.key, required this.controller});
   final HomePageController controller;
@@ -209,6 +210,7 @@ void _announce(BuildContext context, DropOutcome outcome) {
   );
 }
 
+/// One grid page of icons and widgets.
 class _HomePage extends StatelessWidget {
   const _HomePage({required this.page, required this.style});
   final int page;
@@ -506,6 +508,7 @@ class _WidgetDropPreviewState extends State<_WidgetDropPreview> {
   }
 }
 
+/// The fixed row at the bottom.
 class _Dock extends StatelessWidget {
   const _Dock({required this.style});
   final CellStyle style;

@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+/// PageController that can loop. Used by home and drawer.
 class HomePageController extends PageController {
   HomePageController({super.initialPage});
 

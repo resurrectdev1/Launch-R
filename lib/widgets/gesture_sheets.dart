@@ -22,6 +22,7 @@ IconData gestureIcon(GestureAction a) => switch (a) {
   GestureAction.notifications => Icons.notifications_none_rounded,
 };
 
+/// Sheet for assigning a swipe gesture.
 void showGesturePicker(BuildContext context, GestureSide side) {
   showModalBottomSheet<void>(
     context: context,
@@ -32,6 +33,7 @@ void showGesturePicker(BuildContext context, GestureSide side) {
   );
 }
 
+/// Lets the user pick one app.
 Future<LauncherApp?> showAppPicker(BuildContext context) {
   return showModalBottomSheet<LauncherApp>(
     context: context,

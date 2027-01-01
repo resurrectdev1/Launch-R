@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:launch_r/models/launcher_models.dart';
 
+/// Side strips that change page while dragging.
 class EdgeFlipper extends StatelessWidget {
   const EdgeFlipper({super.key, required this.onPrev, required this.onNext});
   final VoidCallback onPrev;

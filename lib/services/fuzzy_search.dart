@@ -33,6 +33,7 @@ const _accentFolds = <String, String>{
 final _wordSplit = RegExp(r'[\s\-_.+&/()]+');
 final _spaces = RegExp(r'\s+');
 
+/// Lowercases and strips accents so that "é" matches "e".
 String normalizeSearch(String s) {
   final lower = s.toLowerCase();
   final b = StringBuffer();
@@ -46,6 +47,8 @@ String normalizeSearch(String s) {
 List<String> _words(String text) =>
     text.split(_wordSplit).where((w) => w.isNotEmpty).toList();
 
+/// Higher is better: exact, prefix, word start, substring, then (if fuzzy)
+/// letters in order and finally typos. 0 means no match.
 int scoreMatch(String query, String text, {bool fuzzy = true}) {
   if (query.isEmpty || text.isEmpty) return 0;
   if (text == query) return 1000;
@@ -105,6 +108,7 @@ int _subsequenceScore(String q, String text, List<String> words) {
   return best;
 }
 
+/// Typos allowed: none under 4 letters, one under 8, otherwise two.
 int _typoLimit(int len) {
   if (len < 4) return 0;
   if (len < 8) return 1;
@@ -128,6 +132,7 @@ int _typoScore(String q, String text, List<String> words) {
   return 450 - best * 60;
 }
 
+/// Edit distance that counts swapped neighbouring letters as one mistake.
 int _osa(String a, String b, int limit) {
   if ((a.length - b.length).abs() > limit) return limit + 1;
   final n = a.length;
@@ -172,6 +177,7 @@ int _scoreOne(String q, String label, List<String> tags, bool fuzzy) {
   return best;
 }
 
+/// Scores the name and tags. A multi-word query also matches if every word does.
 int scoreApp(
   String rawQuery,
   String label, [

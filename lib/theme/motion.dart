@@ -1,5 +1,6 @@
 import 'package:flutter/animation.dart';
 
+/// Shared animation durations and curves. Honours "reduce animations".
 abstract final class Motion {
   static bool reduced = false;
 

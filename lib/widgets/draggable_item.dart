@@ -10,6 +10,7 @@ import 'package:launch_r/theme/motion.dart';
 import 'package:launch_r/widgets/hold_animator.dart';
 import 'package:launch_r/widgets/item_actions.dart';
 
+/// Makes an item draggable with a long press.
 class DraggableItem extends StatefulWidget {
   const DraggableItem({
     super.key,
@@ -45,6 +46,8 @@ class DraggableItem extends StatefulWidget {
 }
 
 class _DraggableItemState extends State<DraggableItem> {
+  /// A long press opens the menu and starts a drag together. Moving further than
+  /// this many pixels closes the menu and it becomes a plain drag.
   static const _holdSlop = 18.0;
 
   Offset _pointer = Offset.zero;

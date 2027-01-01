@@ -10,6 +10,7 @@ class _Entry {
   int lastMs;
 }
 
+/// Remembers app launches (for suggestions) and recent searches.
 class LaunchHistory extends ChangeNotifier {
   static const _kLaunches = 'launch_r_launch_history';
   static const _kSearches = 'launch_r_recent_searches';
@@ -55,6 +56,7 @@ class LaunchHistory extends ChangeNotifier {
       ..addAll(p.getStringList(_kSearches) ?? const <String>[]);
   }
 
+  /// Each app's launch count fades over time (half-life), so recent habits win.
   double _score(_Entry e, int nowMs) {
     final age = math.max(0, nowMs - e.lastMs);
     return e.count * math.pow(0.5, age / _halfLife.inMilliseconds).toDouble();
@@ -91,6 +93,7 @@ class LaunchHistory extends ChangeNotifier {
     return [for (final s in scored.take(limit)) s.$1];
   }
 
+  /// Keeps recent searches, newest first, without duplicates.
   void recordSearch(String query) {
     final q = query.trim();
     if (q.length < 2 || q.startsWith('/')) return;

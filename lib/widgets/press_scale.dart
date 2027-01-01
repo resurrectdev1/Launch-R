@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:launch_r/theme/motion.dart';
 
+/// Shrinks its child while pressed.
 class PressScale extends StatefulWidget {
   const PressScale({super.key, required this.child, this.scale = 0.9});
 

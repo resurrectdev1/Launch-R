@@ -7,6 +7,7 @@ import 'package:launch_r/providers/launcher_settings.dart';
 import 'package:launch_r/screens/launcher_shell.dart';
 import 'package:launch_r/theme/launch_r_theme.dart';
 
+/// Root widget: builds the theme and follows system brightness and lifecycle changes.
 class LaunchRApp extends StatefulWidget {
   const LaunchRApp({super.key});
 

@@ -5,6 +5,7 @@ import 'package:launch_r/models/layout_models.dart';
 import 'package:launch_r/theme/motion.dart';
 import 'package:launch_r/widgets/app_icon.dart';
 
+/// Miniature of one home page.
 class HomePagePreview extends StatelessWidget {
   const HomePagePreview({
     super.key,
@@ -242,6 +243,7 @@ class _PreviewLayout {
   final double dockIconSize;
 }
 
+/// Swipeable set of home page miniatures.
 class HomePagesPreview extends StatefulWidget {
   const HomePagesPreview({
     super.key,

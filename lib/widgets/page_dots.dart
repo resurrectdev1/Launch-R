@@ -6,6 +6,7 @@ import 'package:launch_r/models/layout_models.dart';
 import 'package:launch_r/theme/motion.dart';
 import 'package:launch_r/widgets/home_page_controller.dart';
 
+/// Page indicator.
 class PageDots extends StatelessWidget {
   const PageDots({
     super.key,

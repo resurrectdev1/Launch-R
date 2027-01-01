@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+/// Keeps a page alive when it scrolls off screen.
 class PageKeepAlive extends StatefulWidget {
   const PageKeepAlive({super.key, required this.child, this.keep = true});
   final Widget child;

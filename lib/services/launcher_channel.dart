@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:launch_r/models/launcher_models.dart';
 
+/// Bridge to the Android code in MainActivity.kt.
 class LauncherChannel {
   LauncherChannel._();
   static final instance = LauncherChannel._();
@@ -35,6 +36,7 @@ class LauncherChannel {
     return raw.map((k, v) => MapEntry(k as String, (v as num).toInt()));
   }
 
+  /// Returns null instead of throwing if a native call fails or takes over 8 s.
   Future<T?> _safe<T>(Future<T?> Function() call) async {
     try {
       return await call().timeout(const Duration(seconds: 8));

@@ -5,6 +5,7 @@ import 'package:launch_r/theme/launch_r_theme.dart';
 import 'package:launch_r/theme/motion.dart';
 import 'package:launch_r/widgets/launch_r_sheet.dart';
 
+/// The About sheet.
 void showLaunchRAbout(BuildContext context) {
   showModalBottomSheet<void>(
     context: context,

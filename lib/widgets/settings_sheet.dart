@@ -26,6 +26,7 @@ import 'package:launch_r/widgets/icon_pack_sheet.dart';
 import 'package:launch_r/widgets/launch_r_sheet.dart';
 import 'package:launch_r/widgets/tag_manager_sheet.dart';
 
+/// Opens the main settings sheet.
 void showLaunchRSettings(BuildContext context) {
   showModalBottomSheet<void>(
     context: context,
@@ -36,6 +37,7 @@ void showLaunchRSettings(BuildContext context) {
   );
 }
 
+/// Opens the drawer settings page.
 void showLaunchRDrawerSettings(BuildContext context) {
   showModalBottomSheet<void>(
     context: context,
@@ -200,6 +202,7 @@ Widget _tile(
         },
 );
 
+/// Top-level settings menu; each section below has its own page.
 class _SettingsSheet extends StatelessWidget {
   const _SettingsSheet();
 

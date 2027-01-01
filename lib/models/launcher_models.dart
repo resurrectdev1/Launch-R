@@ -1,7 +1,9 @@
 import 'dart:typed_data';
 
+/// The three places an item can live.
 enum Zone { home, dock, drawer }
 
+/// Result of dropping a dragged item.
 enum DropOutcome { done, alreadyOnHome, rejected, noRoom }
 
 enum IconShape {
@@ -49,6 +51,7 @@ class ThemedIconStyle {
   int get hashCode => Object.hash(bg, fg);
 }
 
+/// An installed app.
 class LauncherApp {
   final String package;
   final String label;
@@ -88,6 +91,7 @@ class PickedFont {
   const PickedFont({required this.path, required this.label});
 }
 
+/// Base type for anything that can fill a slot. Saved as JSON.
 sealed class LItem {
   const LItem();
   String get id;
@@ -165,6 +169,7 @@ sealed class LItem {
   }
 }
 
+/// An app icon.
 class AppItem extends LItem {
   final String pkg;
   const AppItem(this.pkg);
@@ -176,6 +181,7 @@ class AppItem extends LItem {
   Map<String, dynamic> toJson() => {'t': 'a', 'p': pkg};
 }
 
+/// A pinned app shortcut.
 class ShortcutItem extends LItem {
   final String sid;
   final String pkg;
@@ -218,6 +224,7 @@ class PinRequest {
   );
 }
 
+/// A folder of apps and shortcuts.
 class FolderItem extends LItem {
   final String fid;
   final String name;
@@ -342,6 +349,7 @@ class WidgetProvider {
   }
 }
 
+/// A home screen widget and its size in grid cells.
 class WidgetItem extends LItem {
   final int wid;
   final String component;
@@ -405,6 +413,7 @@ class WidgetItem extends LItem {
   };
 }
 
+/// Placeholder for the extra slots a large widget covers.
 class WidgetCover extends LItem {
   final int owner;
   const WidgetCover(this.owner);
@@ -416,6 +425,7 @@ class WidgetCover extends LItem {
   Map<String, dynamic> toJson() => {'t': 'wc', 'o': owner};
 }
 
+/// What is being dragged and where it started.
 class DragData {
   final LItem item;
   final Zone zone;

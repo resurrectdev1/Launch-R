@@ -20,6 +20,7 @@ void _toast(BuildContext context, String text, {SnackBarAction? action}) {
   );
 }
 
+/// Carries out the action assigned to a swipe.
 Future<void> runHomeGesture(BuildContext context, HomeGesture gesture) async {
   final shell = context.read<ShellController>();
   final ch = LauncherChannel.instance;
@@ -72,6 +73,7 @@ Future<void> runHomeGesture(BuildContext context, HomeGesture gesture) async {
   }
 }
 
+/// Locks the screen, or offers to turn on the accessibility service.
 Future<void> lockScreenFromHome(BuildContext context) async {
   final ch = LauncherChannel.instance;
   final ok = await ch.lockScreen();
@@ -87,6 +89,8 @@ Future<void> lockScreenFromHome(BuildContext context) async {
   );
 }
 
+/// Detects double taps from raw pointer events: two short, still taps close
+/// together in time and place.
 class HomeDoubleTap {
   HomeDoubleTap._();
 

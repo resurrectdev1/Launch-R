@@ -51,6 +51,7 @@ const double drawerTagBarHeight = 44;
 
 const double drawerTagBarWidth = 96;
 
+/// The app drawer: search bar, app grid, suggestions and tags.
 class DrawerView extends StatefulWidget {
   const DrawerView({super.key, required this.drawer});
 
@@ -89,6 +90,7 @@ class _DrawerViewState extends State<DrawerView> {
 
   late final ShellController _shell;
 
+  /// If the box already has focus, just bring the keyboard back.
   void _onSearchRequest() {
     if (!mounted) return;
     if (_focus.hasFocus) {
@@ -102,6 +104,7 @@ class _DrawerViewState extends State<DrawerView> {
     if (mounted) setState(() {});
   }
 
+  /// Auto-search: focuses the search box when the drawer first finishes opening.
   void _onDrawerStatus(AnimationStatus status) {
     if (status != AnimationStatus.completed || _autoFocused || !mounted) return;
     if (!context.read<LauncherSettings>().drawerAutoSearch) return;
@@ -116,6 +119,7 @@ class _DrawerViewState extends State<DrawerView> {
 
   bool get _reloading => _bannerVisible && _phase == _ReloadPhase.loading;
 
+  /// Reloads the app list, showing the banner for at least 800 ms.
   Future<void> _reload() async {
     if (_reloading) return;
     _hideTimer?.cancel();
@@ -165,6 +169,7 @@ class _DrawerViewState extends State<DrawerView> {
     unawaited(_pages.nextPage(duration: Motion.slow, curve: Motion.standard));
   }
 
+  /// Turns page looping on or off across frames, so the page view can be re-centred.
   void _switchLoop(bool to) {
     _switching = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -819,6 +824,7 @@ class _DrawerViewState extends State<DrawerView> {
   }
 }
 
+/// Buttons that filter the drawer by tag.
 class _TagBar extends StatelessWidget {
   const _TagBar({
     required this.tags,
@@ -1009,6 +1015,7 @@ class _ReloadBanner extends StatelessWidget {
   }
 }
 
+/// Search box with voice/clear button and overflow menu.
 class _SearchPill extends StatelessWidget {
   const _SearchPill({
     required this.controller,

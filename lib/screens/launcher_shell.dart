@@ -18,6 +18,8 @@ import 'package:launch_r/widgets/home_menu.dart';
 import 'package:launch_r/widgets/home_view.dart';
 import 'package:launch_r/widgets/item_actions.dart';
 
+/// The main screen. The layers in build() run from bottom to top: wallpaper, home,
+/// drawer, folder popup, home menu, drop hint and drag bar.
 class LauncherShell extends StatefulWidget {
   const LauncherShell({super.key});
 
@@ -57,6 +59,7 @@ class _LauncherShellState extends State<LauncherShell>
     super.dispose();
   }
 
+  /// Waits for the data to load before adding a pinned shortcut.
   Future<void> _handlePinRequest() async {
     final model = context.read<LauncherModel>();
     if (!model.ready) {
@@ -91,6 +94,7 @@ class _LauncherShellState extends State<LauncherShell>
     }
   }
 
+  /// Home button: closes whatever is on top, else goes to the default page.
   void _onHome() {
     dismissItemMenu();
     final nav = Navigator.of(context);
@@ -126,6 +130,7 @@ class _LauncherShellState extends State<LauncherShell>
     _shell.openMenu();
   }
 
+  /// Back button: closes one layer at a time.
   void _back() {
     if (itemMenuOpen) {
       dismissItemMenu();
@@ -143,6 +148,8 @@ class _LauncherShellState extends State<LauncherShell>
     _pull = 0;
   }
 
+  /// On home, swiping up pulls the drawer with your finger; swiping down opens
+  /// notifications.
   void _vUpdate(DragUpdateDetails d) {
     final h = MediaQuery.sizeOf(context).height;
     if (!_opening && _pull <= 0 && d.delta.dy < 0) _opening = true;
@@ -186,6 +193,7 @@ class _LauncherShellState extends State<LauncherShell>
     );
   }
 
+  /// On the drawer, a further swipe up can go home or open search (a setting).
   void _dEnd(DragEndDetails d) {
     final v = d.velocity.pixelsPerSecond.dy;
     final swipedUp = _drawerWasFull && (v < -300 || _drawerUp > 60);

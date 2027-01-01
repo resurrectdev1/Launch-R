@@ -22,6 +22,7 @@ const _palette = <Color>[
   Color(0xCCFFFFFF),
 ];
 
+/// Sheet for choosing a folder's colour.
 void showFolderColorPicker(BuildContext context, Zone zone, String fid) {
   showModalBottomSheet<void>(
     context: context,

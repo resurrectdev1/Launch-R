@@ -6,6 +6,7 @@ import 'package:launch_r/theme/motion.dart';
 import 'package:launch_r/widgets/launch_r_sheet.dart';
 import 'package:launch_r/widgets/app_icon.dart';
 
+/// Edit the tags on one app.
 void showTagEditor(BuildContext context, String pkg) {
   showModalBottomSheet<void>(
     context: context,

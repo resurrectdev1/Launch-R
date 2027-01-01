@@ -1,3 +1,4 @@
+/// A font the user can choose.
 class AppFont {
   const AppFont(this.id, this.label, this.family);
 

@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:launch_r/models/launcher_models.dart';
 import 'package:launch_r/theme/motion.dart';
 
+/// Which folder is open, and where its icon was (for the zoom animation).
 class OpenFolder {
   final Zone zone;
   final String fid;
@@ -13,6 +14,7 @@ class OpenFolder {
   const OpenFolder(this.zone, this.fid, {this.from});
 }
 
+/// Temporary UI state: drawer, open folder, menu, widget resize and drag-and-drop.
 class ShellController extends ChangeNotifier {
   ShellController({required TickerProvider vsync})
     : drawer = AnimationController(vsync: vsync);
@@ -38,14 +40,17 @@ class ShellController extends ChangeNotifier {
 
   final ValueNotifier<Offset?> dragPos = ValueNotifier<Offset?>(null);
 
+  /// True once a drag that started in a folder moves outside it.
   bool leftFolder = false;
 
+  /// True when a folder was opened by hovering over it during a drag.
   bool folderPeek = false;
 
   Rect? _peekOrigin;
   bool _peekEntered = false;
   Timer? _peekStray;
 
+  /// True once a drawer drag has closed the drawer to drop on home.
   bool dragToHome = false;
 
   bool inHomeBand = false;
@@ -72,6 +77,7 @@ class ShellController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Height of the bottom zone that sends a drawer drag to home.
   static double bandHeight(double navBottom) => math.max(56, navBottom + 40);
 
   final GlobalKey folderPanelKey = GlobalKey();
@@ -83,6 +89,7 @@ class ShellController extends ChangeNotifier {
     unawaited(drawer.animateTo(1, curve: Motion.standard));
   }
 
+  /// Opens the drawer, then focuses the search box.
   void openDrawerWithSearch() {
     if (drawer.value >= 0.99) {
       requestSearch();
@@ -116,6 +123,7 @@ class ShellController extends ChangeNotifier {
 
   bool folderClosing = false;
 
+  /// "peek" means opened by hovering a dragged item over the folder.
   void openFolder(
     Zone zone,
     String fid, {
@@ -144,6 +152,7 @@ class ShellController extends ChangeNotifier {
     _peekStray = null;
   }
 
+  /// Starts the close animation; finishCloseFolder() clears the state afterwards.
   void closeFolder() {
     if (folder == null || folderClosing) return;
     folderClosing = true;
@@ -171,6 +180,7 @@ class ShellController extends ChangeNotifier {
     _droppedAt = DateTime.now();
   }
 
+  /// Tells a newly built cell that it was just dropped on, so it can animate.
   bool takeDropped(String? slot, String itemId) {
     final hit =
         (slot != null && _droppedSlot == slot) || _droppedItem == itemId;
@@ -192,6 +202,7 @@ class ShellController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Tracks a drag: leaving a folder, or nearing the bottom to move to home.
   void dragMove(DragData d, Offset pos) {
     dragPos.value = pos;
     if (d.item is WidgetItem) widgetDragPos.value = pos;
@@ -199,6 +210,7 @@ class ShellController extends ChangeNotifier {
     _trackHomeBand(d, pos);
   }
 
+  /// Closes a peeked folder when the drag leaves it, or never reaches it.
   void _trackPeekExit(Offset pos) {
     if (!folderPeek || folder == null || folderClosing) return;
     final box = folderPanelKey.currentContext?.findRenderObject();
@@ -247,6 +259,7 @@ class ShellController extends ChangeNotifier {
     _setInBand(eligible && pos.dy >= homeBandTop);
   }
 
+  /// Staying in the bottom zone for 350 ms switches to home.
   void _setInBand(bool v, {bool notify = true}) {
     if (v == inHomeBand) return;
     inHomeBand = v;
@@ -255,6 +268,7 @@ class ShellController extends ChangeNotifier {
     if (notify) notifyListeners();
   }
 
+  /// Closes the drawer mid-drag so the item can be placed on the home screen.
   void enterHomeDrop() {
     final d = drag;
     if (d == null || d.zone != Zone.drawer || dragToHome) return;
@@ -270,6 +284,7 @@ class ShellController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Resets all drag state.
   void dragEnd() {
     final wasOut = leftFolder;
     _dwell?.cancel();

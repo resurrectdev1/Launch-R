@@ -6,6 +6,7 @@ import 'package:launch_r/theme/launch_r_theme.dart';
 import 'package:launch_r/widgets/app_icon.dart';
 import 'package:launch_r/widgets/drawer_view.dart';
 
+/// Miniature of a drawer page, for settings.
 class DrawerPagePreview extends StatefulWidget {
   const DrawerPagePreview({
     super.key,

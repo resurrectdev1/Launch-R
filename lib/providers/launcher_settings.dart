@@ -11,6 +11,7 @@ import 'package:launch_r/theme/icon_shapes.dart';
 import 'package:launch_r/theme/launch_r_theme.dart';
 import 'package:launch_r/theme/motion.dart';
 
+/// User preferences. Each setter saves the value and updates the UI.
 class LauncherSettings extends ChangeNotifier {
   SharedPreferences? _prefs;
 

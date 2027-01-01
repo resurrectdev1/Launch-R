@@ -36,6 +36,7 @@ bool _folderAccepts(ShellController s, DragData d, String fid) {
 bool _sameSpace(Zone a, Zone? b) =>
     b != null && (a == Zone.drawer) == (b == Zone.drawer);
 
+/// The open folder overlay and its zoom animation.
 class FolderPopup extends StatefulWidget {
   const FolderPopup({super.key});
 
@@ -286,6 +287,7 @@ class _PanelDecor extends StatelessWidget {
   }
 }
 
+/// Contents of the open folder, including its title.
 class _FolderPage extends StatefulWidget {
   const _FolderPage({
     super.key,

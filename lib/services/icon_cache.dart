@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:launch_r/models/launcher_models.dart';
 import 'package:launch_r/services/launcher_channel.dart';
 
+/// Keeps loaded icons in memory.
 class IconCache {
   IconCache._();
   static final instance = IconCache._();

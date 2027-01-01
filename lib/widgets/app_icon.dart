@@ -8,6 +8,7 @@ import 'package:launch_r/services/icon_cache.dart';
 import 'package:launch_r/theme/icon_shapes.dart';
 import 'package:launch_r/theme/launch_r_theme.dart';
 
+/// Draws one app or shortcut icon.
 class AppIconImage extends StatefulWidget {
   const AppIconImage({
     super.key,
@@ -91,6 +92,7 @@ class _AppIconImageState extends State<AppIconImage> {
   }
 }
 
+/// The small icon grid shown for a closed folder.
 class FolderGlyph extends StatelessWidget {
   const FolderGlyph({
     super.key,
@@ -194,6 +196,7 @@ class FolderGlyph extends StatelessWidget {
   }
 }
 
+/// Notification badge.
 class BadgeDot extends StatelessWidget {
   const BadgeDot({super.key, required this.count});
   final int count;
@@ -221,6 +224,7 @@ class BadgeDot extends StatelessWidget {
   }
 }
 
+/// Icon, badge and label together.
 class ItemVisual extends StatelessWidget {
   const ItemVisual({
     super.key,

@@ -17,6 +17,7 @@ enum AppearanceMode {
       );
 }
 
+/// The app's colours for light and dark.
 class LaunchRTheme extends ThemeExtension<LaunchRTheme> {
   const LaunchRTheme(
     this.brightness, {
@@ -142,6 +143,7 @@ class LaunchRTheme extends ThemeExtension<LaunchRTheme> {
   }
 }
 
+/// Colours and shadows for one grid cell.
 class CellStyle {
   final Color label;
   final List<Shadow> shadows;

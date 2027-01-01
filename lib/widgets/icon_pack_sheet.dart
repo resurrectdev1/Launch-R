@@ -10,6 +10,7 @@ import 'package:launch_r/widgets/app_icon.dart';
 import 'package:launch_r/widgets/launch_r_sheet.dart';
 import 'package:launch_r/theme/motion.dart';
 
+/// Sheet for choosing an icon pack.
 void showIconPackPicker(BuildContext context) {
   showModalBottomSheet<void>(
     context: context,

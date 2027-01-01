@@ -12,8 +12,10 @@ import 'package:launch_r/widgets/app_icon.dart';
 import 'package:launch_r/widgets/draggable_item.dart';
 import 'package:launch_r/widgets/item_actions.dart';
 
+/// Where a dragged item is hovering relative to a cell.
 enum Hover { none, merge, before, after }
 
+/// One grid slot: shows its item and accepts drops.
 class LauncherCell extends StatefulWidget {
   const LauncherCell({
     super.key,
@@ -85,6 +87,8 @@ class _LauncherCellState extends State<LauncherCell> {
     return true;
   }
 
+  /// Decides what a drop here would do: the middle merges into a folder, the sides
+  /// insert before or after. The middle zone widens once merging, to avoid flicker.
   Hover _calc(DragData d, Offset global) {
     if (widget.item == null) return Hover.none;
     final it = widget.item;
@@ -127,6 +131,7 @@ class _LauncherCellState extends State<LauncherCell> {
     if (h != _hover && mounted) setState(() => _hover = h);
   }
 
+  /// Hover times: before merging is offered, and before a folder opens.
   static const _mergeDwell = Duration(milliseconds: 160);
 
   static const _openDwell = Duration(milliseconds: 450);
@@ -213,6 +218,7 @@ class _LauncherCellState extends State<LauncherCell> {
     super.dispose();
   }
 
+  /// Whether to show the drop guides for the current drag.
   bool _gridOn(ShellController s) {
     final d = s.drag;
     if (d == null) return false;
@@ -404,6 +410,7 @@ extension on _LauncherCellState {
   }
 }
 
+/// Draws the guide dots between cells.
 class IntersectionDotPainter extends CustomPainter {
   const IntersectionDotPainter(this.color);
   final Color color;

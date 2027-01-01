@@ -9,6 +9,7 @@ import 'package:launch_r/services/home_gestures.dart';
 import 'package:launch_r/theme/launch_r_theme.dart';
 import 'package:launch_r/widgets/gesture_sheets.dart';
 
+/// Detects swipe gestures from the sides of the home screen.
 class HomeEdgeSwipe extends StatefulWidget {
   const HomeEdgeSwipe({super.key, required this.child});
 

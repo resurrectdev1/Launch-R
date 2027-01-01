@@ -5,6 +5,7 @@ import 'package:launch_r/providers/shell_controller.dart';
 import 'package:launch_r/theme/launch_r_theme.dart';
 import 'package:launch_r/theme/motion.dart';
 
+/// Hint for dragging from the drawer to the home screen.
 class HomeDropHint extends StatelessWidget {
   const HomeDropHint({super.key});
 

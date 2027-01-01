@@ -1,4 +1,5 @@
 /// What a home screen edge swipe can do.
+/// What a home screen swipe can do.
 enum GestureAction {
   none('Nothing'),
   openApp('Open an app'),
@@ -23,6 +24,7 @@ enum GestureSide {
   final String label;
 }
 
+/// A chosen action, plus the app to open if the action needs one.
 class HomeGesture {
   const HomeGesture({this.action = GestureAction.none, this.pkg, this.label});
 

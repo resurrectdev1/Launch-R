@@ -13,6 +13,7 @@ enum SheetSize {
   final double fraction;
 }
 
+/// Shared bottom sheet layout.
 class LaunchRSheet extends StatelessWidget {
   const LaunchRSheet({
     super.key,

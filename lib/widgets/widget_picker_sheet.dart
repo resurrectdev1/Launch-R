@@ -11,6 +11,7 @@ import 'package:launch_r/services/launcher_channel.dart';
 import 'package:launch_r/theme/launch_r_theme.dart';
 import 'package:launch_r/theme/motion.dart';
 
+/// Sheet for adding a widget.
 void showWidgetPicker(
   BuildContext context, {
   required int page,

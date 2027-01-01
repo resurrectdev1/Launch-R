@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+/// Vibrates lightly on page changes.
 class PageHaptics extends StatefulWidget {
   const PageHaptics({super.key, required this.child});
 

@@ -9,6 +9,7 @@ import 'package:launch_r/services/fuzzy_search.dart';
 import 'package:launch_r/services/icon_cache.dart';
 import 'package:launch_r/services/launcher_channel.dart';
 
+/// An item's position: which list it is in and at what index.
 class _Loc {
   final List<LItem?> list;
   final int index;
@@ -16,6 +17,10 @@ class _Loc {
   LItem? get item => list[index];
 }
 
+/// The launcher's data and every rule for changing it.
+/// The drawer is one list; home is a list of pages; the dock is one row. A null entry
+/// is an empty slot. Home and dock hold their own copies of apps, so dragging from
+/// the drawer copies the app instead of moving it.
 class LauncherModel extends ChangeNotifier with WidgetsBindingObserver {
   static const _kDrawer = 'launch_r_drawer';
   static const _kHome = 'launch_r_home';
@@ -114,6 +119,8 @@ class LauncherModel extends ChangeNotifier with WidgetsBindingObserver {
 
   static const hiddenSearchPrefix = '/';
 
+  /// A query starting with "/" includes hidden apps ("/" alone lists just those).
+  /// Results are sorted by score, then by name.
   List<LauncherApp> search(
     String query, {
     bool fuzzy = true,
@@ -241,6 +248,8 @@ class LauncherModel extends ChangeNotifier with WidgetsBindingObserver {
     _schedulePersist();
   }
 
+  /// Loads the saved layout, then the installed apps. The dock is filled with the
+  /// default apps on first run only.
   Future<void> init() async {
     _prefs = await SharedPreferences.getInstance();
     _load();
@@ -279,6 +288,7 @@ class LauncherModel extends ChangeNotifier with WidgetsBindingObserver {
     unawaited(_preloadIcons());
   }
 
+  /// Refreshes badges on return, and saves right away when leaving the app.
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
@@ -310,6 +320,7 @@ class LauncherModel extends ChangeNotifier with WidgetsBindingObserver {
     await Future.wait(_apps.keys.map(IconCache.instance.load));
   }
 
+  /// Runs when apps are installed, removed or updated.
   Future<void> refreshApps() async {
     final list = await LauncherChannel.instance.getApps();
     if (list.isEmpty) return;
@@ -354,6 +365,8 @@ class LauncherModel extends ChangeNotifier with WidgetsBindingObserver {
     return true;
   }
 
+  /// Used after restoring a backup. Any pending save is cancelled first, so the old
+  /// in-memory layout can't overwrite the restored one.
   Future<void> reloadFromPrefs() async {
     _persistTimer?.cancel();
     _persistDirty = false;
@@ -384,6 +397,7 @@ class LauncherModel extends ChangeNotifier with WidgetsBindingObserver {
     return list.length;
   }
 
+  /// Reads the saved layout from preferences.
   void _load() {
     final p = _prefs!;
     _homeCols = p.getInt(_kCols) ?? 4;
@@ -458,6 +472,7 @@ class LauncherModel extends ChangeNotifier with WidgetsBindingObserver {
 
   List<LItem?> _blankPage() => List<LItem?>.filled(_homeCols * _homeRows, null);
 
+  /// Fits a saved page to the current grid size (pads or cuts off).
   List<LItem?> _normalizePage(Iterable<LItem?> items) {
     final page = _blankPage();
     var i = 0;
@@ -477,12 +492,14 @@ class LauncherModel extends ChangeNotifier with WidgetsBindingObserver {
 
   final Map<String, String> _lastWritten = {};
 
+  /// Saving is delayed 300 ms so that a burst of changes becomes one write.
   void _schedulePersist() {
     _persistDirty = true;
     _persistTimer?.cancel();
     _persistTimer = Timer(_persistDelay, () => unawaited(flushPersist()));
   }
 
+  /// Saves now. Writes are chained so that two saves never overlap.
   Future<void> flushPersist() {
     _persistTimer?.cancel();
     if (!_persistDirty) return _persistInFlight;
@@ -494,6 +511,7 @@ class LauncherModel extends ChangeNotifier with WidgetsBindingObserver {
         });
   }
 
+  /// Skips the write if the value hasn't changed since the last save.
   Future<void> _put(
     String key,
     String sig,
@@ -503,6 +521,8 @@ class LauncherModel extends ChangeNotifier with WidgetsBindingObserver {
     if (await write()) _lastWritten[key] = sig;
   }
 
+  /// Writes the layout to preferences. Widget placeholders are not saved;
+  /// _rebuildWidgets() recreates them on load.
   Future<void> _persist() async {
     final p = _prefs;
     if (p == null) return;
@@ -563,6 +583,7 @@ class LauncherModel extends ChangeNotifier with WidgetsBindingObserver {
     await _put(_kHome, home, () => p.setString(_kHome, home));
   }
 
+  /// Call after a layout change: tidies the drawer, updates the UI and saves.
   void _commit() {
     _normalizeDrawer();
     notifyListeners();
@@ -580,6 +601,8 @@ class LauncherModel extends ChangeNotifier with WidgetsBindingObserver {
     _trackNewApps();
   }
 
+  /// Remembers which apps have been seen, so that (if enabled) only newly installed
+  /// ones are added to home.
   void _trackNewApps() {
     final installed = _apps.keys.toSet();
     final firstRun = !(_prefs?.getBool(_kInit) ?? false);
@@ -624,6 +647,8 @@ class LauncherModel extends ChangeNotifier with WidgetsBindingObserver {
     _commit();
   }
 
+  /// Makes the layout match the installed, visible apps: drops missing ones, turns
+  /// one-app folders back into plain apps and appends new apps to the drawer.
   void _reconcile() {
     final seen = <String>{};
     final cleaned = <LItem?>[];
@@ -707,6 +732,8 @@ class LauncherModel extends ChangeNotifier with WidgetsBindingObserver {
     return null;
   }
 
+  /// Removes a dragged item from its source (folder, drawer, home or dock) and
+  /// returns it. A folder left with one member becomes that member.
   LItem? _detach(DragData d) {
     final fid = d.fromFolder;
     if (fid != null) {
@@ -747,6 +774,7 @@ class LauncherModel extends ChangeNotifier with WidgetsBindingObserver {
 
   String _newFid() => DateTime.now().microsecondsSinceEpoch.toRadixString(36);
 
+  /// In free layout a removed item leaves a gap; otherwise the list closes up.
   void _vacateDrawerSlot(int i) {
     if (_drawerFree) {
       _drawer[i] = null;
@@ -765,6 +793,7 @@ class LauncherModel extends ChangeNotifier with WidgetsBindingObserver {
     }
   }
 
+  /// Inserts into the drawer. In free layout the next gap absorbs the shift.
   void _insertShift(int at, LItem it) {
     final i = at.clamp(0, _drawer.length);
     _drawer.insert(i, it);
@@ -811,6 +840,7 @@ class LauncherModel extends ChangeNotifier with WidgetsBindingObserver {
     _commit();
   }
 
+  /// Drop onto an empty drawer position, or onto an item to push it along.
   void drawerPlace(DragData d, int index) {
     final moved = _detach(d);
     if (moved == null) return;
@@ -831,6 +861,8 @@ class LauncherModel extends ChangeNotifier with WidgetsBindingObserver {
     _commit();
   }
 
+  /// Drop onto the middle of an item: creates a folder or adds to one.
+  /// Only apps can go into drawer folders.
   void drawerMerge(DragData d, String targetId) {
     if (d.item.id == targetId) return;
     if (d.item is! AppItem) {
@@ -872,6 +904,7 @@ class LauncherModel extends ChangeNotifier with WidgetsBindingObserver {
     }
   }
 
+  /// Drawer to home/dock: adds a copy, unless the app is already on home.
   DropOutcome _copyDrop(DragData d, Zone z, int page, int index) {
     final list = z == Zone.dock ? _dock : _home[page];
     final src = d.item;
@@ -938,6 +971,8 @@ class LauncherModel extends ChangeNotifier with WidgetsBindingObserver {
     );
   }
 
+  /// Drop onto a home or dock slot: move if empty, make or fill a folder for apps
+  /// and shortcuts, otherwise swap.
   DropOutcome slotDrop(DragData d, Zone z, int page, int index) {
     if (d.item is WidgetItem) return _widgetDrop(d, z, page, index);
     if (d.zone == Zone.drawer) return _copyDrop(d, z, page, index);
@@ -1000,6 +1035,8 @@ class LauncherModel extends ChangeNotifier with WidgetsBindingObserver {
 
   bool _movable(LItem? it) => it is! WidgetItem && it is! WidgetCover;
 
+  /// Makes room within one row by sliding items toward a gap: right first, then left.
+  /// Returns false if the row has no room.
   bool _shiftInsert(List<LItem?> list, int index, bool after, LItem item) {
     final cols = identical(list, _dock) ? list.length : _homeCols;
     final start = (index ~/ cols) * cols;
@@ -1037,6 +1074,7 @@ class LauncherModel extends ChangeNotifier with WidgetsBindingObserver {
     return false;
   }
 
+  /// Drop between two items. Takes a snapshot first so a failed shift can be undone.
   DropOutcome slotInsert(
     DragData d,
     Zone z,
@@ -1087,6 +1125,7 @@ class LauncherModel extends ChangeNotifier with WidgetsBindingObserver {
     return false;
   }
 
+  /// Removes empty pages at the end, but keeps pages the user added on purpose.
   void trimHome() {
     var changed = false;
     final keep = math.max(1, _pinnedPages);
@@ -1224,6 +1263,7 @@ class LauncherModel extends ChangeNotifier with WidgetsBindingObserver {
     return true;
   }
 
+  /// Handles another app asking to pin a shortcut to home.
   Future<({String? label, bool refused})> handlePinRequest() async {
     final ch = LauncherChannel.instance;
     final req = await ch.getPendingPin();
@@ -1239,6 +1279,7 @@ class LauncherModel extends ChangeNotifier with WidgetsBindingObserver {
     return (label: name, refused: false);
   }
 
+  /// Only unpins from Android once no copy of the shortcut is left on home.
   void _releaseShortcut(ShortcutItem s) {
     if (_homeHasShortcut(s.pkg, s.shortcutId)) return;
     unawaited(LauncherChannel.instance.unpinShortcut(s.pkg, s.shortcutId));
@@ -1379,6 +1420,7 @@ class LauncherModel extends ChangeNotifier with WidgetsBindingObserver {
     _commit();
   }
 
+  /// Previews a grid change without applying it.
   GridPlan planHomeGrid(int cols, int rows) => _reflow(
     _home,
     _dock,
@@ -1407,6 +1449,9 @@ class LauncherModel extends ChangeNotifier with WidgetsBindingObserver {
     return true;
   }
 
+  /// Rebuilds the pages for a new grid size: icons are packed in order, extra dock
+  /// items move to home, then widgets are placed (shrunk if needed). A widget with
+  /// nowhere to go is returned in lostWidgets.
   static GridPlan _reflow(
     List<List<LItem?>> home,
     List<LItem?> dock,
@@ -1546,6 +1591,7 @@ class LauncherModel extends ChangeNotifier with WidgetsBindingObserver {
     );
   }
 
+  /// Whether a widget of this size fits here. ignoreWid lets a widget overlap itself.
   bool _areaFree(
     List<LItem?> page,
     int index,
@@ -1574,6 +1620,7 @@ class LauncherModel extends ChangeNotifier with WidgetsBindingObserver {
     return true;
   }
 
+  /// A widget sits in its top-left slot; the other slots it covers get a placeholder.
   void _stampWidget(List<LItem?> page, WidgetItem w, int index) {
     final r0 = index ~/ _homeCols;
     final c0 = index % _homeCols;
@@ -1764,6 +1811,7 @@ class LauncherModel extends ChangeNotifier with WidgetsBindingObserver {
     _stampWidget(_home[spot.page], fit, spot.index);
   }
 
+  /// Recreates placeholders after loading, and re-places widgets that no longer fit.
   void _rebuildWidgets() {
     final orphans = <WidgetItem>[];
     for (final page in _home) {
@@ -1796,6 +1844,7 @@ class LauncherModel extends ChangeNotifier with WidgetsBindingObserver {
     }
   }
 
+  /// Checks for room, lets Android bind and configure the widget, then places it.
   Future<WidgetAddResult> addWidget(
     WidgetProvider p, {
     required int page,

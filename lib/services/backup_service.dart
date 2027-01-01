@@ -27,6 +27,7 @@ class LauncherBackup {
   final Map<String, Object> prefs;
 }
 
+/// Exports the preferences to JSON and restores them.
 class BackupService {
   BackupService._();
 
@@ -54,6 +55,8 @@ class BackupService {
     return 'launch-r-backup-${d.year}-${two(d.month)}-${two(d.day)}.json';
   }
 
+  /// Widgets, shortcuts and file paths are left out because they only work on the
+  /// device that made them.
   static Future<String> create({required LauncherModel model}) async {
     await model.flushPersist();
     final p = await SharedPreferences.getInstance();
@@ -82,6 +85,7 @@ class BackupService {
     });
   }
 
+  /// Treats the file as untrusted: checks size, format and every value's type.
   static LauncherBackup parse(String raw) {
     const notABackup = BackupException('That isn’t a Launch-R backup file.');
     if (raw.length > maxBytes) throw notABackup;
@@ -134,6 +138,7 @@ class BackupService {
     );
   }
 
+  /// Restores a backup; if anything fails, puts the previous settings back.
   static Future<void> restore(
     LauncherBackup backup, {
     required LauncherSettings settings,

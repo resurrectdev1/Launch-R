@@ -9,6 +9,7 @@ import 'package:launch_r/services/icon_cache.dart';
 import 'package:launch_r/services/launch_history.dart';
 import 'package:launch_r/services/launcher_channel.dart';
 
+/// App entry point: sets up the services and saved state, then starts the UI.
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
