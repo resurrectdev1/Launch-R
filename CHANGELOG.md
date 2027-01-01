@@ -10,6 +10,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 > Changes staged for the next release go here. Move them down when you cut a tag.
 
+### Added
+
+* `CONTRIBUTING.md` with setup steps, code style and architecture notes.
+* Comments throughout the code to make it easier to follow.
+
+### Fixed
+
+* The keyboard now closes when you open a folder in the app drawer.
+
 ---
 
 ## [0.5.6] - 2026-12-02
