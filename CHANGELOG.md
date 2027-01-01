@@ -10,6 +10,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 > Changes staged for the next release go here. Move them down when you cut a tag.
 
+---
+
+## [0.5.8] - 2027-01-01
+
 ### Added
 
 * `CONTRIBUTING.md` with setup steps, code style and architecture notes.
